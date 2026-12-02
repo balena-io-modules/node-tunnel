@@ -23,7 +23,7 @@ export type Middleware = (
 	req: Request,
 	cltSocket: net.Socket,
 	head: Buffer,
-	next: () => void,
+	next: (err?: Error) => void,
 ) => void;
 
 export type NetConnectPromise = (
