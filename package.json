@@ -1,6 +1,7 @@
 {
   "name": "node-tunnel",
   "version": "4.0.11",
+  "type": "commonjs",
   "description": "Http tunneling proxy",
   "main": "build/index.js",
   "types": "build/index.d.ts",
@@ -21,11 +22,11 @@
     "Will Boyce <will@balena.io>"
   ],
   "scripts": {
-    "lint": "balena-lint -t tsconfig.dev.json src test typings",
-    "lint-fix": "balena-lint -t tsconfig.dev.json --fix src test typings",
+    "lint": "balena-lint -e ts -e mts -t tsconfig.test.json src test typings && tsc -p tsconfig.test.json",
+    "lint-fix": "balena-lint -e ts -e mts -t tsconfig.test.json --fix src test typings",
     "build": "tsc",
     "pretest": "npm run build",
-    "test": "mocha test/index.ts",
+    "test": "node --test test/*.test.mts",
     "posttest": "npm run lint",
     "prepare": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module && npm run build"
   },
@@ -35,28 +36,18 @@
     "eventemitter3": "^5.0.1"
   },
   "devDependencies": {
-    "@balena/lint": "^9.2.2",
-    "@types/chai": "^4.3.20",
-    "@types/mocha": "^10.0.10",
-    "@types/node": "^20.17.30",
-    "@types/request-promise": "^4.1.51",
-    "chai": "^4.5.0",
+    "@balena/lint": "^11.1.4",
+    "@types/chai": "^5.2.3",
+    "@types/node": "^22.20.7",
+    "chai": "^6.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.0",
-    "mocha": "^11.2.0",
-    "request": "^2.88.2",
-    "request-promise": "^4.2.6",
-    "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   },
   "lint-staged": {
-    "*.ts": [
-      "balena-lint -t tsconfig.dev.json --fix"
+    "*.{ts,mts}": [
+      "balena-lint -e ts -e mts -t tsconfig.test.json --fix"
     ]
-  },
-  "mocha": {
-    "require": "ts-node/register/transpile-only",
-    "recursive": true
   },
   "versionist": {
     "publishedAt": "2026-12-04T13:15:17.826Z"
