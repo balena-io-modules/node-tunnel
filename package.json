@@ -13,10 +13,9 @@
     "typings/"
   ],
   "engines": {
-    "node": "^22.0.0",
-    "npm": "^11.0.0"
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
   },
-  "engineStrict": true,
   "author": "Aleksis Brezas <abresas@resin.io>",
   "contributors": [
     "Will Boyce <will@balena.io>"
