@@ -76,7 +76,7 @@ const connectSocket = async ({
 		}
 	} catch (err) {
 		if (cltSocket.writable) {
-			cltSocket.end('HTTP/1.0 500 Internal Server Error\r\n');
+			cltSocket.end('HTTP/1.0 500 Internal Server Error\r\n\r\n');
 		}
 		if (!cltSocket.destroyed) {
 			cltSocket.destroy();
