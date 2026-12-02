@@ -138,7 +138,7 @@ export class Tunnel extends EventEmitter {
 						hostname,
 						port: parseInt(port, 10),
 						head,
-						connect: this.connect,
+						connect: this.connect.bind(this),
 						req,
 					});
 					this.emit('connect', hostname, port, head);
