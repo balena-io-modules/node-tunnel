@@ -13,7 +13,6 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 */
-import basicAuthParser from 'basic-auth-parser';
 import { EventEmitter } from 'eventemitter3';
 import * as http from 'http';
 import * as net from 'net';
@@ -198,11 +197,33 @@ export class Tunnel extends EventEmitter {
 	public close = this.server.close.bind(this.server);
 }
 
+// Parses a `Basic` credentials header (RFC 7617). Only `scheme` is set for
+// other schemes or when the token is missing.
+const parseBasicAuth = (header: string): BasicAuth => {
+	const [scheme, ...rest] = header.split(' ');
+	// The scheme is case-insensitive and separated from the token by 1*SP
+	const token = rest.find((part) => part !== '');
+	if (scheme.toLowerCase() !== 'basic' || token == null) {
+		return { scheme };
+	}
+	const decoded = Buffer.from(token, 'base64').toString('utf8');
+	const colon = decoded.indexOf(':');
+	if (colon === -1) {
+		// Without a colon the whole decoded token is the password
+		return { scheme, username: '', password: decoded };
+	}
+	return {
+		scheme,
+		username: decoded.slice(0, colon),
+		password: decoded.slice(colon + 1),
+	};
+};
+
 // Proxy authorization middleware for http tunnel.
 export const basicAuth: Middleware = (req, _cltSocket, _head, next) => {
 	const proxyAuth = req.headers['proxy-authorization'];
 	if (proxyAuth != null) {
-		req.auth = basicAuthParser(proxyAuth);
+		req.auth = parseBasicAuth(proxyAuth);
 	}
 	next();
 };
