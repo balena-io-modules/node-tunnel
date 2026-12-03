@@ -35,6 +35,14 @@ export type NetConnectPromise = (
 	req: Request,
 ) => Promise<net.Socket>;
 
+// The client disconnected before the tunnel was established
+export class ClientDisconnectedError extends Error {
+	constructor(message = 'Client disconnected during tunnel setup') {
+		super(message);
+		this.name = 'ClientDisconnectedError';
+	}
+}
+
 interface ConnectSocketOptions {
 	cltSocket: net.Socket;
 	hostname: string;
@@ -56,6 +64,11 @@ const connectSocket = async ({
 }: ConnectSocketOptions) => {
 	try {
 		const srvSocket = await connect(port, hostname, cltSocket, req);
+		// The client may have gone before there were listeners to notice
+		if (cltSocket.destroyed || cltSocket.readableEnded) {
+			srvSocket.destroy();
+			throw new ClientDisconnectedError();
+		}
 		cltSocket.write(
 			`HTTP/1.0 200 Connection Established\r\nProxy-agent: balena-io/node-tunnel (v${version})\r\n\r\n`,
 		);
