@@ -146,7 +146,14 @@ export class Request extends http.IncomingMessage {
 	public auth?: BasicAuth;
 }
 
-export class Tunnel extends EventEmitter {
+export interface TunnelEvents {
+	connect: [hostname: string, port: string, head: Buffer];
+	error: [err: Error];
+}
+
+export class Tunnel<
+	Events extends TunnelEvents = TunnelEvents,
+> extends EventEmitter<Events> {
 	private readonly stack: Middleware[] = [];
 	private readonly server = http.createServer((_req, res) => {
 		res.writeHead(405, { 'Content-Type': 'text/plain', Allow: 'CONNECT' });
@@ -155,6 +162,9 @@ export class Tunnel extends EventEmitter {
 
 	constructor() {
 		super();
+
+		// `Events` is generic, so emit through the base event map
+		const events: EventEmitter<TunnelEvents> = this;
 
 		this.use(basicAuth);
 		this.server.on(
@@ -171,9 +181,9 @@ export class Tunnel extends EventEmitter {
 						connect: this.connect.bind(this),
 						req,
 					});
-					this.emit('connect', hostname, port, head);
+					events.emit('connect', hostname, port, head);
 				} catch (err) {
-					this.emit('error', err);
+					events.emit('error', err as Error);
 					cltSocket.destroy();
 				}
 			},
