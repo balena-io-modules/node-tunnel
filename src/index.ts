@@ -69,6 +69,9 @@ const connectSocket = async ({
 				srvSocket.on('error', reject);
 				cltSocket.on('end', resolve);
 				srvSocket.on('end', resolve);
+				// Destroyed without an error, e.g. by a consumer's timeout
+				cltSocket.on('close', resolve);
+				srvSocket.on('close', resolve);
 			});
 		} finally {
 			srvSocket.destroy();
