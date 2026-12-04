@@ -100,7 +100,7 @@ export class Request extends http.IncomingMessage {
 export class Tunnel extends EventEmitter {
 	private readonly stack: Middleware[] = [];
 	private readonly server = http.createServer((_req, res) => {
-		res.writeHead(405, { 'Content-Type': 'text/plain' });
+		res.writeHead(405, { 'Content-Type': 'text/plain', Allow: 'CONNECT' });
 		res.end('Method not allowed');
 	});
 
