@@ -143,29 +143,67 @@ export class Tunnel extends EventEmitter {
 		cltSocket: net.Socket,
 		head: Buffer,
 	) {
-		await new Promise((resolve, reject) => {
-			let index = 0;
+		await new Promise<void>((resolve, reject) => {
+			const run = (index: number) => {
+				// `unknown` as a `void` middleware may still return a promise
+				const middleware:
+					((...args: Parameters<Middleware>) => unknown) | undefined =
+					this.stack[index];
+				if (middleware == null) {
+					resolve();
+					return;
+				}
+				// Tracked per middleware so a failure is judged by whether this
+				// middleware had let the request through, not by later timing
+				let calledNext = false;
 
-			const next = (err?: Error) => {
-				const middleware = this.stack[index++];
-				if (err != null) {
-					reject(err);
-				} else if (middleware != null) {
-					try {
-						middleware(req, cltSocket, head, next);
-					} catch (middlewareErr) {
-						reject(
-							new Error(
-								`Failed to execute tunnel middleware: ${middlewareErr}`,
-							),
-						);
+				const next = (err?: Error) => {
+					if (calledNext) {
+						return;
 					}
-				} else {
-					resolve(true);
+					calledNext = true;
+					if (err != null) {
+						reject(err);
+					} else {
+						run(index + 1);
+					}
+				};
+
+				const fail = (middlewareErr: unknown) => {
+					let description: string;
+					try {
+						description = String(middlewareErr);
+					} catch {
+						// e.g. a symbol or an object without a prototype
+						description = 'non-printable value';
+					}
+					const err = new Error(
+						`Failed to execute tunnel middleware: ${description}`,
+						{ cause: middlewareErr },
+					);
+					if (calledNext) {
+						// The request was already let through so only report the error
+						this.emit('error', err);
+					} else {
+						// Also ignore a later `next` from this middleware, as the request
+						// has been rejected
+						calledNext = true;
+						reject(err);
+					}
+				};
+
+				try {
+					const result = middleware(req, cltSocket, head, next);
+					const thenable = result as Partial<PromiseLike<unknown>> | undefined;
+					if (typeof thenable?.then === 'function') {
+						thenable.then(undefined, fail);
+					}
+				} catch (middlewareErr) {
+					fail(middlewareErr);
 				}
 			};
 
-			next();
+			run(0);
 		});
 	}
 
