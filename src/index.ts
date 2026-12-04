@@ -111,6 +111,11 @@ export class Tunnel extends EventEmitter {
 		this.server.on(
 			'connect',
 			async (req: Request, cltSocket: net.Socket, head: Buffer) => {
+				// The http server has removed its own 'error' listener, so without
+				// this a client error during setup would be an uncaught exception
+				cltSocket.on('error', () => {
+					// Sockets destroy themselves on error
+				});
 				try {
 					await this.handleMiddleware(req, cltSocket, head);
 					const { hostname, port } = url.parse(`http://${req.url}`);
