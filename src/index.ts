@@ -17,7 +17,6 @@ import basicAuthParser from 'basic-auth-parser';
 import { EventEmitter } from 'eventemitter3';
 import * as http from 'http';
 import * as net from 'net';
-import * as url from 'url';
 
 import { version } from '../package.json';
 
@@ -43,6 +42,30 @@ interface ConnectSocketOptions {
 	connect: NetConnectPromise;
 	req: Request;
 }
+
+// Splits an authority-form CONNECT target (RFC 9110 section 9.3.6), `host:port`
+// or `[ipv6]:port`, and throws for anything else. Hosts are dot-separated labels
+// of DNS name characters, IPv6 addresses can't have a zone ID, and ports must be
+// written without leading zeros. A host ending in a numeric label must be a
+// dotted-decimal IPv4 address, as the resolver would read shorthands such as
+// `127.1` or `0x7f000001` as an address that differs from the text.
+const endsInNumber = /(?:^|\.)(?:\d+|0x[\da-f]*)$/i;
+const parseConnectTarget = (target = '') => {
+	const match =
+		/^(?:\[([\da-f:.]+)\]|((?:[\w-]+\.)*[\w-]+)):([1-9]\d{0,4})$/i.exec(target);
+	if (match != null) {
+		const [, ipv6, regName, port] = match;
+		const isValidHost =
+			ipv6 != null
+				? net.isIPv6(ipv6)
+				: !endsInNumber.test(regName) || net.isIPv4(regName);
+		if (isValidHost && parseInt(port, 10) <= 65535) {
+			// Hosts are case-insensitive (RFC 3986 section 3.2.2)
+			return { hostname: (ipv6 ?? regName).toLowerCase(), port };
+		}
+	}
+	throw new Error('Invalid Request: Hostname or Port missing or invalid');
+};
 
 // Connect an http socket to another tcp server.
 // Based on tunneling proxy code from https://nodejs.org/api/http.html
@@ -113,10 +136,7 @@ export class Tunnel extends EventEmitter {
 			async (req: Request, cltSocket: net.Socket, head: Buffer) => {
 				try {
 					await this.handleMiddleware(req, cltSocket, head);
-					const { hostname, port } = url.parse(`http://${req.url}`);
-					if (hostname == null || port == null) {
-						throw new Error('Invalid Request: Hostname or Port missing');
-					}
+					const { hostname, port } = parseConnectTarget(req.url);
 					await connectSocket({
 						cltSocket,
 						hostname,
