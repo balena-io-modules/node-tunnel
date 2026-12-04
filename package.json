@@ -1,6 +1,6 @@
 {
   "name": "node-tunnel",
-  "version": "4.0.12",
+  "version": "4.0.13",
   "type": "commonjs",
   "description": "Http tunneling proxy",
   "main": "build/index.js",
@@ -50,6 +50,6 @@
     ]
   },
   "versionist": {
-    "publishedAt": "2026-12-04T15:23:22.639Z"
+    "publishedAt": "2026-12-04T15:53:11.676Z"
   }
 }

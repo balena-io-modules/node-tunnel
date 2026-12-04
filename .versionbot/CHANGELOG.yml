@@ -1,4 +1,34 @@
 - commits:
+    - subject: End the 500 response header block with a blank line
+      hash: bf0e167798cf4ed9642f9e1b7915946ed4a8190b
+      body: |
+        When `connect` failed, the tunnel replied with only the status line,
+        `HTTP/1.0 500 Internal Server Error\r\n`, and closed the socket. With no
+        blank line ending the header block, HTTP clients couldn't parse it:
+        Node's `http.request` CONNECT reported `ECONNRESET` (socket hang up)
+        instead of a 500. The response now ends with `\r\n\r\n`, so clients see
+        the 500 status.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+    - subject: Send an `Allow` header with the 405 response
+      hash: 290249e9d1d253b33935d2cb4e6c2f6892def701
+      body: |
+        RFC 9110 section 15.5.6 requires a 405 response to include an `Allow`
+        header listing the methods the target supports, but the tunnel answered
+        non-CONNECT requests with only `Content-Type`. It now also sends
+        `Allow: CONNECT`.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.0.13
+  title: ""
+  date: 2026-12-04T15:53:11.610Z
+- commits:
     - subject: "Tests: switch to `node:test` with type stripping and local servers"
       hash: f1864e28fea563b0fe64ca808185010d9fb2b8ea
       body: |
