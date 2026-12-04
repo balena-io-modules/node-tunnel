@@ -1,4 +1,17 @@
 - commits:
+    - subject: Update dependency flowzonify to v0.4.23
+      hash: 5edbd91bd51da22f3e1d1097edb17b77c9ed1d98
+      body: |
+        Update flowzonify from 0.0.0 to 0.4.23
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+  version: 4.0.11
+  title: ""
+  date: 2026-12-04T13:15:17.757Z
+- commits:
     - subject: Allow Node versions newer than 22 in `engines`
       hash: 9f26d0fcab62e3114ca318871a435b653a94dfd4
       body: >
