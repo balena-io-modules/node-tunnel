@@ -10,8 +10,7 @@
     "url": "git@github.com:balena-io-modules/node-tunnel"
   },
   "files": [
-    "build/",
-    "typings/"
+    "build/"
   ],
   "engines": {
     "node": ">=22.0.0",
@@ -22,8 +21,8 @@
     "Will Boyce <will@balena.io>"
   ],
   "scripts": {
-    "lint": "balena-lint -e ts -e mts -t tsconfig.test.json src test typings && tsc -p tsconfig.test.json",
-    "lint-fix": "balena-lint -e ts -e mts -t tsconfig.test.json --fix src test typings",
+    "lint": "balena-lint -e ts -e mts -t tsconfig.test.json src test && tsc -p tsconfig.test.json",
+    "lint-fix": "balena-lint -e ts -e mts -t tsconfig.test.json --fix src test",
     "build": "tsc",
     "pretest": "npm run build",
     "test": "node --test test/*.test.mts",
@@ -32,7 +31,6 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "basic-auth-parser": "^0.0.2",
     "eventemitter3": "^5.0.1"
   },
   "devDependencies": {
