@@ -1,4 +1,24 @@
 - commits:
+    - subject: "Tests: switch to `node:test` with type stripping and local servers"
+      hash: f1864e28fea563b0fe64ca808185010d9fb2b8ea
+      body: |
+        The suite proxied to api.balena-cloud.com, listened on fixed ports 3128
+        and 8080 and relied on the deprecated `request`/`request-promise`, so it
+        failed offline or wherever those ports were taken. The tests now use
+        local servers on free ports and run with `node --test` and Node's type
+        stripping against the built output, replacing mocha and ts-node.
+
+        This also updates `@balena/lint` to 11.1.4, chai to 6 and `@types/node`
+        to 22, and type-checks the tests as part of `npm run lint`.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.0.12
+  title: ""
+  date: 2026-12-04T15:23:22.209Z
+- commits:
     - subject: Update dependency flowzonify to v0.4.23
       hash: 5edbd91bd51da22f3e1d1097edb17b77c9ed1d98
       body: |
