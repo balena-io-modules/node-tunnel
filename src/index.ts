@@ -93,8 +93,14 @@ const connectSocket = async ({
 // and "use" for adding middleware.
 //
 // Middleware are functions of the form (request, controlSocket, head, next).
+export interface BasicAuth {
+	scheme: string;
+	username?: string;
+	password?: string;
+}
+
 export class Request extends http.IncomingMessage {
-	public auth?: ReturnType<typeof basicAuthParser>;
+	public auth?: BasicAuth;
 }
 
 export class Tunnel extends EventEmitter {
