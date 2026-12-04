@@ -1,4 +1,35 @@
 - commits:
+    - subject: Allow Node versions newer than 22 in `engines`
+      hash: 9f26d0fcab62e3114ca318871a435b653a94dfd4
+      body: >
+        `engines.node` was `^22.0.0` and `engines.npm` `^11.0.0`, but Node 22
+
+        bundles npm 10, so no released Node version satisfied both. Installing
+
+        on Node 24 or later, or on Node 22 with its bundled npm, gave EBADENGINE
+
+        warnings, and CI, which tests each Node version that satisfies
+
+        `engines`, found no matching version and failed.
+
+
+        `engines.node` is now `>=22.0.0` and `engines.npm` `>=10.0.0`, so Node
+        22
+
+        with its bundled npm and newer Node versions are supported, and CI will
+
+        test them. The `engineStrict` field is removed as npm has ignored it
+
+        since v3.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.0.10
+  title: ""
+  date: 2026-12-04T12:10:43.816Z
+- commits:
     - subject: "Add id-token: write permission for NPM OIDC publishing"
       hash: d8593c68f12e8d8c695ac40ac72b409029ace6e5
       body: ""
