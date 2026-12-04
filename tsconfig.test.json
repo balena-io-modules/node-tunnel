@@ -1,13 +1,14 @@
 {
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
-		"rootDir": "."
+		"rootDir": ".",
+		"noEmit": true,
+		"erasableSyntaxOnly": true,
+		"allowImportingTsExtensions": true
 	},
 	"include": [
-		"build/**/*",
 		"src/**/*",
 		"test/**/*",
 		"typings/**/*.d.ts"
 	]
 }
-
