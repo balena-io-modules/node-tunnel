@@ -37,12 +37,12 @@
   },
   "devDependencies": {
     "@balena/lint": "^11.1.4",
-    "@types/chai": "^5.2.3",
-    "@types/node": "^22.20.7",
-    "chai": "^6.3.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^15.5.0",
-    "typescript": "^5.8.3"
+    "@types/chai": "5.2.3",
+    "@types/node": "22.20.7",
+    "chai": "6.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "15.5.2",
+    "typescript": "5.9.3"
   },
   "lint-staged": {
     "*.{ts,mts}": [
