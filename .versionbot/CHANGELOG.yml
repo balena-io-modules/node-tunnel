@@ -1,4 +1,29 @@
 - commits:
+    - subject: Pin dependencies
+      hash: 70b37349913e05b2f6b5ac0e1cf73dadd7856ecd
+      body: |
+        Update @types/chai
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+    - subject: Send an `Allow` header with the 405 response
+      hash: 290249e9d1d253b33935d2cb4e6c2f6892def701
+      body: |
+        RFC 9110 section 15.5.6 requires a 405 response to include an `Allow`
+        header listing the methods the target supports, but the tunnel answered
+        non-CONNECT requests with only `Content-Type`. It now also sends
+        `Allow: CONNECT`.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.0.14
+  title: ""
+  date: 2026-12-05T00:08:09.218Z
+- commits:
     - subject: End the 500 response header block with a blank line
       hash: bf0e167798cf4ed9642f9e1b7915946ed4a8190b
       body: |
