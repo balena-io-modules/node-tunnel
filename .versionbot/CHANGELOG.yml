@@ -1,4 +1,22 @@
 - commits:
+    - subject: Call `connect` with the tunnel as `this`
+      hash: f79bef5dbac59c1430fc9c57343959f04d0fe701
+      body: |
+        The CONNECT handler passed `this.connect` unbound to `connectSocket`,
+        which called it as a plain function. A subclass overriding `connect` as
+        a method, the intended extension point since it is protected, got
+        `this === undefined`, so any access to its own properties threw, the
+        tunnel emitted 'error' and the client's connection was dropped. The
+        handler now binds `connect` to the tunnel, so overrides can use `this`.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.2
+  title: ""
+  date: 2026-12-10T09:04:28.904Z
+- commits:
     - subject: Tear down the tunnel when either socket closes
       hash: 65a0353705a4a0820e3ac91d9d7ee95936fa2690
       body: |
