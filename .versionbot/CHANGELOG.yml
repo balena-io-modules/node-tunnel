@@ -1,4 +1,22 @@
 - commits:
+    - subject: Tear down the tunnel when either socket closes
+      hash: 65a0353705a4a0820e3ac91d9d7ee95936fa2690
+      body: |
+        An established tunnel was only torn down on 'end' or 'error' from
+        either socket. A socket destroyed without an error, for example by a
+        consumer's idle timeout calling `socket.destroy()`, only emits 'close',
+        so the other socket was left open indefinitely. The tunnel now also
+        tears down on 'close' from either socket, so it destroys the other one
+        and emits 'connect' as for any other tunnel that ends without an error.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.1
+  title: ""
+  date: 2026-12-10T02:23:17.620Z
+- commits:
     - subject: Close the server socket if the client left during setup
       hash: fe24fccf39dac521e2d4dca5aab897f0ce4a7f3a
       body: |
