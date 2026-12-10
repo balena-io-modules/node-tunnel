@@ -1,4 +1,31 @@
 - commits:
+    - subject: Parse `Proxy-Authorization` without `basic-auth-parser`
+      hash: 8fa6a843bed441b0056016301d22266ce83a499c
+      body: |
+        `basic-auth-parser` 0.0.2 has been unmaintained since 2012 and decodes
+        with the deprecated `new Buffer()`. It also compared the scheme
+        case-sensitively, so `basic dXNlcjpwYXNz` gave no credentials, and a
+        header without a token, such as a bare `Basic`, made it throw. The
+        middleware turned that into a tunnel 'error' and dropped the client
+        connection.
+
+        The header is now parsed by a small function in `src/index.ts` that
+        keeps the previous result for every valid header, including setting the
+        whole decoded token as the password when it has no colon. The scheme is
+        now matched case-insensitively (RFC 9110 section 11.1) and kept as sent,
+        one or more spaces may separate it from the token, and a missing token
+        only sets `scheme` instead of throwing, as does an empty header, which
+        now gives a `scheme` of `''`. The dependency and its local typings
+        are removed.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.4
+  title: ""
+  date: 2026-12-10T22:48:54.478Z
+- commits:
     - subject: Type `Request.auth` without the `basic-auth-parser` typings
       hash: 1a76d1af1f13d22946c38a9ef0e946070259f916
       body: |
