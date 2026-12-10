@@ -1,4 +1,72 @@
 - commits:
+    - subject: Parse the CONNECT target strictly without `url.parse()`
+      hash: 81cb03fc802da327fe52131b444caae383d19591
+      body: >
+        The CONNECT target was split with `url.parse()`, which is deprecated
+
+        (DEP0169, a runtime warning on Node 24 and later for code outside
+
+        `node_modules`) and is lenient: userinfo and paths were silently
+
+        dropped, so `user@example.com:443` and `example.com:443/path` connected
+
+        to `example.com:443`, an empty host such as `:443` or `[]:443`
+
+        connected to localhost, ports 0 and above 65535 reached `connect()`, and
+
+        a non-numeric port failed with an unrelated "Invalid port in url" error.
+
+        Middleware that checks `req.url` could therefore approve a different
+
+        target from the one connected to.
+
+
+        The target is now only accepted in authority form (RFC 9110 section
+
+        9.3.6): a host of dot-separated labels of letters, digits, `-` and `_`,
+
+        or a bracketed IPv6 address without a zone ID, followed by a port
+
+        between 1 and 65535 written without leading zeros. A host whose last
+
+        label is numeric must be a dotted-decimal IPv4 address, since the
+
+        resolver reads shorthands such as `127.1`, `2130706433` or `0x7f.1` as
+
+        127.0.0.1. Anything else fails like a missing port did, with the tunnel
+
+        emitting 'error' and dropping the client connection, and the error
+
+        message now says "missing or invalid".
+
+
+        Besides the cases above, this rejects targets `url.parse()` accepted
+
+        such as a bracketed IPv4 address (`[127.0.0.1]:443`), a port with
+
+        leading zeros (`example.com:0443`), a trailing dot or empty label
+
+        (`localhost.:80`), and an IDN host, which `url.parse()` converted to
+
+        punycode (Node's HTTP parser already rejects non-ASCII request targets,
+
+        so only a `req.url` set by middleware could contain one). As before,
+
+        `%` or `;` in the host and IPv6 zone IDs are rejected, and hosts are
+
+        lowercased and IPv6 brackets stripped. IPv6 addresses are not
+        canonicalised, so `[::1]` and
+
+        `[0:0:0:0:0:0:0:1]` are both accepted.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.5
+  title: ""
+  date: 2026-12-10T23:00:04.829Z
+- commits:
     - subject: Parse `Proxy-Authorization` without `basic-auth-parser`
       hash: 8fa6a843bed441b0056016301d22266ce83a499c
       body: |
