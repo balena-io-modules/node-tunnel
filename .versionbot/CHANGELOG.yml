@@ -1,4 +1,25 @@
 - commits:
+    - subject: Type `Request.auth` without the `basic-auth-parser` typings
+      hash: 1a76d1af1f13d22946c38a9ef0e946070259f916
+      body: |
+        The emitted `build/index.d.ts` imported `basic-auth-parser` to type
+        `Request.auth`, but the ambient declaration for that module lives in
+        `typings/basic-auth-parser.d.ts`, which nothing in the build references.
+        Consumers therefore saw `req.auth` as `any`, and with `skipLibCheck`
+        disabled they got TS7016 for the missing declaration file.
+
+        `Request.auth` is now typed with an exported `BasicAuth` interface
+        declared in `src/index.ts`, so the emitted typings no longer depend on
+        `basic-auth-parser` and consumers get the real types.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.3
+  title: ""
+  date: 2026-12-10T17:22:48.679Z
+- commits:
     - subject: Call `connect` with the tunnel as `this`
       hash: f79bef5dbac59c1430fc9c57343959f04d0fe701
       body: |
