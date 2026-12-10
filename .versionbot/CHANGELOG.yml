@@ -1,4 +1,28 @@
 - commits:
+    - subject: Close the server socket if the client left during setup
+      hash: fe24fccf39dac521e2d4dca5aab897f0ce4a7f3a
+      body: |
+        If the client disconnected (sent a FIN, or its socket was destroyed,
+        e.g. by a consumer's timeout) while `connect()` was still pending, the
+        tunnel did not notice: the client's 'end' or 'close' had already been
+        emitted before any listener was added, so the tunnel wrote its
+        response, piped the sockets and then waited forever, leaking the socket
+        returned by `connect()`. The tunnel now checks the client socket once
+        `connect()` resolves, so it destroys the server socket and fails the
+        setup, as for other setup failures.
+
+        The error emitted for this case is a new exported
+        `ClientDisconnectedError`, so consumers can filter out these expected
+        disconnections with `instanceof`.
+      footer:
+        Change-type: minor
+        change-type: minor
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.0
+  title: ""
+  date: 2026-12-10T00:54:15.158Z
+- commits:
     - subject: Pin dependencies
       hash: 70b37349913e05b2f6b5ac0e1cf73dadd7856ecd
       body: |
