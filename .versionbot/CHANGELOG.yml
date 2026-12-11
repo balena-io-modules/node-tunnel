@@ -1,4 +1,17 @@
 - commits:
+    - subject: Update dependency lint-staged to v17
+      hash: e25e8a4372513288eb72e98ff5b265dda3b49e4a
+      body: |
+        Update lint-staged from 15.5.2 to 17.7.0
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+  version: 4.1.7
+  title: ""
+  date: 2026-12-11T22:15:14.582Z
+- commits:
     - subject: Type the events emitted by `Tunnel`
       hash: f96e9ba179abecc01b7c74270e2e48282e43c5df
       body: |
