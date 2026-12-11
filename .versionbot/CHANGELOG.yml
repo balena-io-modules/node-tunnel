@@ -1,4 +1,33 @@
 - commits:
+    - subject: Type the events emitted by `Tunnel`
+      hash: f96e9ba179abecc01b7c74270e2e48282e43c5df
+      body: |
+        `Tunnel` extended eventemitter3's `EventEmitter` without an event map,
+        so listener arguments were `any` and a misspelt event name such as
+        `tunnel.on('conect', ...)` wasn't caught.
+
+        `Tunnel` is now generic over its event map, defaulting to the exported
+        `TunnelEvents`, which lists what is actually emitted: `connect` with the
+        hostname, the port as a string (as returned by `url.parse`) and the
+        head, and `error` with an `Error`. Strictly anything a middleware or
+        `connect` throws can be emitted as `error`, but consumers already treat
+        it as an `Error`, so it is typed as one. A subclass that emits or
+        listens to its own events needs to pass its event map as the type
+        argument, e.g. `Tunnel<TunnelEvents & { custom: [n: number] }>`. Such a
+        subclass is no longer assignable to `Tunnel`, as `eventNames()` differs;
+        use `Tunnel<any>` where any tunnel is accepted. A subclass that
+        re-emits a caught `unknown` as `error` (e.g. with
+        `useUnknownInCatchVariables`) now has to narrow or cast it. Subclasses
+        that only listen to the existing events are unchanged.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.6
+  title: ""
+  date: 2026-12-11T06:37:11.991Z
+- commits:
     - subject: Parse the CONNECT target strictly without `url.parse()`
       hash: 81cb03fc802da327fe52131b444caae383d19591
       body: >
