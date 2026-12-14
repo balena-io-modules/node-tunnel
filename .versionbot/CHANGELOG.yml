@@ -1,4 +1,25 @@
 - commits:
+    - subject: Handle client socket errors during tunnel setup
+      hash: 418ea0eec6cad9402c844b17faca72998c030826
+      body: |
+        Once Node's http server emits 'connect' it has removed its own 'error'
+        listener from the client socket, and the tunnel only added one after
+        the middleware and `connect()` had finished. A client that reset its
+        connection while either was still pending therefore emitted an
+        unhandled 'error' event, crashing the process. The client socket now
+        gets an 'error' listener as soon as the tunnel receives it, so the
+        error no longer crashes the process. Setup still carries on after such
+        an error and can leave the upstream socket open; that is handled
+        separately.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.8
+  title: ""
+  date: 2026-12-14T14:59:39.974Z
+- commits:
     - subject: Update dependency lint-staged to v17
       hash: e25e8a4372513288eb72e98ff5b265dda3b49e4a
       body: |
