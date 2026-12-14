@@ -1,4 +1,22 @@
 - commits:
+    - subject: Allow `Middleware` to pass an error to `next`
+      hash: a42c47234a9a64ed5d1b2d085ee94f900d56905a
+      body: |
+        At runtime `next` accepts an optional error, and calling it with one
+        rejects the middleware chain, so the tunnel emits that error and
+        destroys the client socket. `Middleware` typed `next` as `() => void`
+        though, so consumers calling `next(err)` got a type error.
+
+        `next` is now typed as `(err?: Error) => void`, matching the runtime.
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: Pagan Gazzard
+      nested: []
+  version: 4.1.9
+  title: ""
+  date: 2026-12-14T15:36:53.914Z
+- commits:
     - subject: Handle client socket errors during tunnel setup
       hash: 418ea0eec6cad9402c844b17faca72998c030826
       body: |
